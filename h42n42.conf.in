@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ocsigen>
+  <server>
+    <port>8080</port>
+
+    <extension findlib-package="ocsipersist-sqlite-config"/>
+    <extension findlib-package="eliom.server"/>
+    <extension findlib-package="ocsigenserver.ext.staticmod"/>
+
+    <logdir>/tmp/h42n42/log</logdir>
+    <datadir>/tmp/h42n42/data</datadir>
+    <commandpipe>/tmp/h42n42/cmd</commandpipe>
+
+    <host hostfilter="*">
+      <site path="">
+        <static dir="/home/opam/app/static"/>
+      </site>
+    </host>
+  </server>
+</ocsigen>
