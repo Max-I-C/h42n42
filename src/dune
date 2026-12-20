@@ -1,0 +1,18 @@
+; Server side: every src/*.eliom file is compiled into the h42n42 library,
+; which ocsigenserver loads at startup (see h42n42.conf.in).
+; The client side of the same files is built in ../client (see ../dune).
+
+(library
+ (name h42n42)
+ (libraries eliom.server ocsipersist-sqlite)
+ (library_flags
+  (:standard -linkall))
+ (wrapped false)
+ (preprocess
+  (pps
+   lwt_ppx
+   js_of_ocaml-ppx_deriving_json
+   ocsigen-ppx-rpc
+   eliom.ppx.server
+   --
+   --rpc-raw)))

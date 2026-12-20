@@ -1,0 +1,55 @@
+; Only these directories are part of the dune build.
+; (static/ and local/ are runtime directories, not sources.)
+
+(dirs tools client gen src)
+
+; Generates the rules that turn each src/*.eliom file into its client-side
+; .ml file. Re-run whenever a .eliom/.eliomi file is added, removed or changed.
+
+(subdir
+ gen
+ (rule
+  (deps
+   ../tools/gen_dune.ml
+   (glob_files ../src/*.{eliom,eliomi}))
+  (action
+   (with-stdout-to
+    dune.client
+    (run ocaml ../tools/gen_dune.ml)))))
+
+; Client side: compiled to JavaScript (client/h42n42.bc.js).
+; The entry point is src/h42n42.eliom: a module only gets linked into the
+; client if it is reachable from there.
+
+(subdir
+ client
+ (executables
+  (names h42n42)
+  (modes js byte)
+  (preprocess
+   (pps js_of_ocaml-ppx lwt_ppx))
+  (js_of_ocaml
+   (build_runtime_flags :standard --enable use-js-string)
+   (flags
+    :standard
+    --enable
+    with-js-error
+    --enable
+    use-js-string
+    --no-source-map))
+  ; source maps are slow...
+  (libraries eliom.client))
+ (dynamic_include ../gen/dune.client))
+
+; Main rule: builds server library + client JS, then checks that every
+; module with client/server sections is linked on both sides.
+
+(rule
+ (alias h42n42)
+ (deps
+  src/h42n42.cma
+  client/h42n42.bc
+  client/h42n42.bc.js
+  tools/check_modules.ml)
+ (action
+  (run ocaml -I +unix -I +str tools/check_modules.ml h42n42)))

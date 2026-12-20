@@ -1,0 +1,8 @@
+# Dune build directory
+_build/
+
+# Local runtime files of the server (logs, database, command pipe)
+local/
+
+# Client program, copied here by `make all`
+static/h42n42.js

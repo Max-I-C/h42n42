@@ -1,19 +1,30 @@
 <?xml version="1.0" encoding="UTF-8"?>
+<!-- Ocsigen server configuration for h42n42.
+     Read directly by `ocsigenserver -c h42n42.conf.in` (make run / Docker).
+     All paths are relative to the repository root, which must be the
+     working directory of the server. -->
 <ocsigen>
   <server>
     <port>8080</port>
 
-    <extension findlib-package="ocsipersist-sqlite-config"/>
-    <extension findlib-package="eliom.server"/>
+    <logdir>local/var/log/h42n42</logdir>
+    <datadir>local/var/data/h42n42</datadir>
+    <commandpipe>local/var/run/h42n42-cmd</commandpipe>
+    <charset>utf-8</charset>
+
     <extension findlib-package="ocsigenserver.ext.staticmod"/>
+    <extension findlib-package="ocsipersist-sqlite-config">
+      <database file="local/var/data/h42n42/ocsidb"/>
+    </extension>
+    <extension findlib-package="eliom.server"/>
 
-    <logdir>/tmp/h42n42/log</logdir>
-    <datadir>/tmp/h42n42/data</datadir>
-    <commandpipe>/tmp/h42n42/cmd</commandpipe>
-
-    <host hostfilter="*">
+    <host hostfilter="*" defaulthostname="localhost">
       <site path="">
-        <static dir="/home/opam/app/static"/>
+        <!-- CSS, images and the compiled client program (static/h42n42.js) -->
+        <static dir="static"/>
+        <!-- Server side of src/*.eliom, built by `make all` -->
+        <eliommodule module="_build/default/src/h42n42.cma"/>
+        <eliom/>
       </site>
     </host>
   </server>
